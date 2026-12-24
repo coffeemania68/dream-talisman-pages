@@ -109,6 +109,14 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 .blog-saju a:focus-visible{border-color:var(--gold);background:var(--card);color:#7a5214 !important}
 .blog-saju~.blog-cta-wrap .blog-cta:focus-visible{border-color:var(--ink);background:var(--ink);color:#fdf8ec !important}
 @media(hover:hover){.blog-saju a:hover{border-color:var(--gold);background:var(--card);color:#7a5214 !important}.blog-saju~.blog-cta-wrap .blog-cta:hover{border-color:var(--ink);background:var(--ink);color:#fdf8ec !important}}
+
+.blog-find-top{margin:14px 0 0}
+.blog-find-top a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:999px;color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.blog-find{margin:44px 0 0;padding:22px 20px;border:2px solid var(--line);border-radius:20px;background:var(--card)}
+.blog-find label{display:block;margin-bottom:12px;font-family:"Hahmlet",serif;font-size:21px;font-weight:700;word-break:keep-all}
+.blog-search-row{display:flex;gap:10px}
+.blog-search-row input{flex:1;min-width:0;height:56px;padding:0 16px;border:2px solid var(--ink-soft);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:20px}
+.blog-search-row button{flex:none;height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--ink);color:#fdf8ec;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -118,6 +126,7 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 <div class="blog-actions"><div class="language-switcher" role="group" aria-label="언어 전환"><span class="sr-only" aria-current="page">현재 언어: 한국어</span><a class="language-switch" href="/en/blog/ancestor-dream/" lang="en" aria-label="English 페이지로 전환"><span>English</span><span class="language-switch-arrow" aria-hidden="true">↗</span></a></div><nav><a href="/blog/">블로그</a><a href="/dreams">꿈 목록</a><a href="/">앱 열기</a></nav></div>
 </header>
 
+<p class="blog-find-top"><a href="/blog/#search">다른 꿈 찾기 ›</a></p>
 <div class="blog-head">
 <p class="blog-head-tag">상징별</p>
 <h1>조상꿈은 누가 나왔는지보다 무엇을 건넸는지다</h1>
@@ -271,6 +280,15 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 </article>
 <aside class="blog-toc-side" aria-label="목차"><p>목차</p><a href="#한국-기록은-주는-조상을-적었다" data-toc="한국-기록은-주는-조상을-적었다">한국 기록은 '주는 조상'을 적었다</a><a href="#중국-기록은-달라는-조상도-적었다" data-toc="중국-기록은-달라는-조상도-적었다">중국 기록은 '달라는 조상'도 적었다</a><a href="#소설-속-조상은-길을-알려-주러-왔다" data-toc="소설-속-조상은-길을-알려-주러-왔다">소설 속 조상은 길을 알려 주러 왔다</a><a href="#장면별로-보면" data-toc="장면별로-보면">장면별로 보면</a><a href="#숫자로-보는-사별-꿈" data-toc="숫자로-보는-사별-꿈">숫자로 보는 사별 꿈</a><a href="#왜-하필-지금-나왔을까" data-toc="왜-하필-지금-나왔을까">왜 하필 지금 나왔을까</a><a href="#조상꿈-꾸고-로또-사야-할까" data-toc="조상꿈-꾸고-로또-사야-할까">조상꿈 꾸고 로또, 사야 할까</a><a href="#잘못-알려진-것들" data-toc="잘못-알려진-것들">잘못 알려진 것들</a><a href="#자주-묻는-것들" data-toc="자주-묻는-것들">자주 묻는 것들</a><a href="#오늘-아침에-할-일" data-toc="오늘-아침에-할-일">오늘 아침에 할 일</a></aside>
 </div>
+<section class="blog-find" aria-label="다른 꿈 찾기">
+<form action="/blog/" method="get" role="search">
+<label for="blogFindQ">다른 꿈도 찾아보세요</label>
+<div class="blog-search-row">
+<input id="blogFindQ" name="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="예: 돼지, 이빨, 돌아가신 어머니">
+<button type="submit">찾기</button>
+</div>
+</form>
+</section>
 <footer class="blog-footer">꿈부적 · 해석은 참고용이며 확정 예언이 아닙니다<br>한국 고전 기록·동아시아 해몽 문헌·현대 연구를 출처와 한계까지 함께 밝힙니다.</footer>
 </div>
 <script>(function(){var links=document.querySelectorAll("[data-toc]");var map={};links.forEach(function(a){map[a.dataset.toc]=a});var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove("on")});var a=map[e.target.id];if(a)a.classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});document.querySelectorAll("article h2[id]").forEach(function(h){obs.observe(h)})})();</script><script>setTimeout(function(){document.querySelectorAll(".blog-ad-slot ins").forEach(function(n){if(n.getAttribute("data-ad-status")!=="filled"&&n.clientHeight<40){var w=n.closest(".blog-ad-slot");if(w)w.style.display="none"}})},8000);</script>
