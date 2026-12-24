@@ -63,6 +63,27 @@ img{max-width:100%;display:block}
 .blog-card h2{font-family:"Hahmlet",serif;font-size:16.5px;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
 .blog-card p{font-size:12.5px;color:var(--ink-soft);line-height:1.65;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .blog-card-meta{margin-top:auto;font-size:11px;color:var(--ink-faint)}
+
+.blog-search{margin:22px 0 4px;padding:22px 20px;border:2px solid var(--ink);border-radius:20px;background:var(--card)}
+.blog-search label,.blog-find label{display:block;margin-bottom:12px;font-family:"Hahmlet",serif;font-size:24px;font-weight:700;line-height:1.4;word-break:keep-all}
+.blog-search-row{display:flex;gap:10px}
+.blog-search-row input{flex:1;min-width:0;height:60px;padding:0 16px;border:2px solid var(--ink-soft);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:22px}
+.blog-search-row input:focus{outline:3px solid var(--gold);outline-offset:2px}
+.blog-search-row button{flex:none;height:60px;padding:0 24px;border:0;border-radius:14px;background:var(--ink);color:#fdf8ec;font:inherit;font-size:21px;font-weight:700;cursor:pointer}
+.blog-search-hint{margin-top:10px;font-size:17px;color:var(--ink-soft)}
+.blog-groups{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0 6px}
+@media(min-width:700px){.blog-groups{grid-template-columns:repeat(4,1fr)}}
+.blog-groups button{min-height:58px;padding:8px 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:19px;font-weight:700;line-height:1.3;word-break:keep-all;cursor:pointer}
+.blog-groups button.active{background:var(--ink);border-color:var(--ink);color:#fdf8ec}
+.blog-results{margin-top:18px}
+.blog-results[hidden]{display:none}
+.blog-results-count{margin-bottom:12px;font-size:19px;font-weight:700}
+.blog-hit{display:block;margin-bottom:10px;padding:16px 18px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none}
+.blog-hit b{display:block;font-size:21px;line-height:1.4;word-break:keep-all}
+.blog-hit span{display:block;margin-top:4px;font-size:16px;line-height:1.5;color:var(--ink-soft);word-break:keep-all}
+.blog-hit i{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;background:rgba(162,112,30,.13);color:#7a5214;font-size:14px;font-style:normal;font-weight:700}
+.blog-empty{padding:18px;border:2px dashed var(--line);border-radius:16px;font-size:19px;line-height:1.6;word-break:keep-all}
+.blog-grid-note{margin:14px 0 0;font-size:18px;font-weight:700}
 </style>
 </head>
 <body>
@@ -72,6 +93,19 @@ img{max-width:100%;display:block}
 <div class="blog-actions"><div class="language-switcher" role="group" aria-label="언어 전환"><span class="sr-only" aria-current="page">현재 언어: 한국어</span><a class="language-switch" href="/en/blog/" lang="en" aria-label="English 페이지로 전환"><span>English</span><span class="language-switch-arrow" aria-hidden="true">↗</span></a></div><nav><a href="/blog/">블로그</a><a href="/dreams">꿈 목록</a><a href="/">앱 열기</a></nav></div>
 </header>
 
+<section class="blog-search" aria-label="꿈 검색">
+<form id="blogSearch" role="search" action="/blog/" method="get">
+<label for="blogQ">어떤 꿈을 꾸셨나요?</label>
+<div class="blog-search-row">
+<input id="blogQ" name="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="예: 돼지, 이빨, 돌아가신 어머니">
+<button type="submit">찾기</button>
+</div>
+<p class="blog-search-hint">낱말 하나만 써도 돼요.</p>
+</form>
+<div id="blogResults" class="blog-results" role="status" aria-live="polite" hidden></div>
+</section>
+<div class="blog-groups" role="group" aria-label="꿈 종류"><button type="button" data-group="전체" class="active">전체</button><button type="button" data-group="동물">동물</button><button type="button" data-group="가족·조상">가족·조상</button><button type="button" data-group="돈·재물">돈·재물</button><button type="button" data-group="몸·건강">몸·건강</button><button type="button" data-group="물·불·자연">물·불·자연</button><button type="button" data-group="집·이사">집·이사</button><button type="button" data-group="사람·관계">사람·관계</button><button type="button" data-group="길·여행·탈것">길·여행·탈것</button><button type="button" data-group="무서운·반복되는 꿈">무서운·반복되는 꿈</button><button type="button" data-group="일상·물건·음식">일상·물건·음식</button></div>
+<p id="blogGridNote" class="blog-grid-note" aria-live="polite"></p>
 <section class="blog-hero">
 <img src="/dream-assets/old-self-dream/blog-hero-editorial.webp" alt="">
 <a href="/blog/old-self-dream/">
@@ -80,1325 +114,1315 @@ img{max-width:100%;display:block}
 <p>늙은 내 모습이 보이는 꿈을 장면별로 정리했습니다. 예순한 살 생일을 자손들이 큰 잔치로 축하하던 환갑, 일흔 넘은 원로 신하들을 위해 나라가 열던 기로연, 머리가 하얘지면 오래 산다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 </a>
 </section>
-<div class="blog-chips"><button type="button" data-cat="전체" class="active">전체</button><button type="button" data-cat="상징별">상징별</button></div>
-<div class="blog-grid"><a class="blog-card" href="/blog/old-self-dream/" data-cat="상황별">
+<div class="blog-grid"><a class="blog-card" href="/blog/old-self-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/old-self-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>늙은 내 모습이 보이는 꿈 해몽 — 거울 속 내가 늙은 꿈, 갑자기 백발이 된 꿈, 부모님을 닮아 가는 꿈까지</h2>
 <p>늙은 내 모습이 보이는 꿈을 장면별로 정리했습니다. 예순한 살 생일을 자손들이 큰 잔치로 축하하던 환갑, 일흔 넘은 원로 신하들을 위해 나라가 열던 기로연, 머리가 하얘지면 오래 산다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/headache-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/headache-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/headache-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>머리가 깨질 듯 아픈 꿈 해몽 — 두통 꿈, 머리를 다치는 꿈, 깨어 보니 진짜 머리가 아픈 경우까지</h2>
 <p>머리가 깨질 듯 아픈 꿈을 장면별로 정리했습니다. 꿈속에서 통증이 드문 이유를 밝힌 수면 연구, 『동의보감』 두문에 실린 두통 처방, 자다가 실제로 머리가 아플 때 살펴야 할 것까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/debt-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/debt-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/debt-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>빚지는 꿈 해몽 — 빚쟁이에게 쫓기는 꿈, 빚을 갚는 꿈, 보증 서는 꿈까지</h2>
 <p>빚지는 꿈을 장면별로 정리했습니다. 보릿고개에 벼를 빌리고 가을에 갚던 장리벼, 빚을 못 갚으면 처자가 노비가 되던 시절, 남의 돈을 갚으면 병이 낫는다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/counting-money-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/counting-money-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/counting-money-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>돈 세는 꿈 해몽 — 지폐를 세는 꿈, 세도 세도 끝이 없는 꿈, 돈이 모자라는 꿈까지</h2>
 <p>돈 세는 꿈을 장면별로 정리했습니다. 엽전을 한 닢, 두 닢 세던 데서 이름이 붙은 엽전, 백 닢이 한 냥이던 조선의 돈 셈법, &quot;돈 한 푼 쥐면 손에서 땀이 난다&quot;는 옛 속담까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lending-money-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lending-money-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/lending-money-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>돈을 빌려주는 꿈 해몽 — 친구에게 돈 빌려주는 꿈, 돌려받지 못하는 꿈, 거절하는 꿈까지</h2>
 <p>돈을 빌려주는 꿈을 장면별로 정리했습니다. 낯선 선비에게 만 냥을 선뜻 꾸어 준 「허생전」의 변씨, &quot;빚주고 뺨맞기&quot;, &quot;빚 보증하는 자식 낳지도 마라&quot; 같은 속담, 남에게 물건을 주는 꿈을 조심스럽게 읽은 옛 해몽서까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/breast-milk-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/breast-milk-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/breast-milk-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>젖이 나오는 꿈 해몽 — 임신과 상관없이 젖이 도는 꿈, 아기에게 젖을 먹이는 꿈까지</h2>
 <p>젖이 나오는 꿈을 장면별로 정리했습니다. 젖이 모자라면 이웃에게 젖동냥을 하던 시절, 젖을 먹여 키운 유모를 어른처럼 대하던 조선의 풍습, 김홍도의 「점심」 속 젖 먹이는 어머니까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/missing-limb-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/missing-limb-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/missing-limb-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>팔다리가 없어지는 꿈 해몽 — 팔이 떨어지는 꿈, 다리가 없는 꿈, 손이 안 움직이는 꿈까지</h2>
 <p>팔이나 다리가 없어지는 꿈을 장면별로 정리했습니다. 믿는 사람을 &#x27;수족&#x27;이라 부르던 말, 손을 비비며 빌던 비손 의례, 손이 부러지면 자식이 아프다는 옛 해몽서의 구절, 자다가 팔이 저리는 것과 꿈의 관계까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/bath-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/bath-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/bath-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>목욕하는 꿈 해몽 — 몸을 씻는 꿈, 대중목욕탕 꿈, 머리 감는 꿈까지</h2>
 <p>목욕하는 꿈을 장면별로 정리했습니다. 동쪽으로 흐르는 물에 머리를 감아 액을 씻던 유둣날, 할머니들이 옷 입은 채 물을 맞던 물맞이, 단오의 창포물 머리감기, 목욕하면 병이 낫는다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/glasses-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/glasses-dream/" data-cat="상징별" data-group="몸·건강">
 <img src="/dream-assets/glasses-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>안경 쓰는 꿈 해몽 — 안 쓰던 안경을 쓰는 꿈, 안경이 깨지는 꿈, 안경을 잃어버리는 꿈까지</h2>
 <p>안경 쓰는 꿈을 장면별로 정리했습니다. 어른 앞에서 안경을 쓰면 안 되던 조선의 예법, 일본 공사가 안경을 쓴 채 왕을 만나 항의를 받은 일, 김득신의 풍속화 속 안경 쓴 노인까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/mole-boil-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/mole-boil-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/mole-boil-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>몸에 점이나 종기가 나는 꿈 해몽 — 얼굴에 점이 생기는 꿈, 종기가 터지는 꿈, 뾰루지 꿈까지</h2>
 <p>몸에 점이나 종기가 나는 꿈을 장면별로 정리했습니다. 점과 사마귀까지 따져 운을 보던 관상, 종기만 전문으로 고치던 조선의 치종의, 부스럼에 붙이던 고약, 고름이 나면 크게 길하다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fingernail-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/fingernail-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/fingernail-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>손톱 꿈 해몽 — 손톱이 빠지는 꿈, 손톱 깎는 꿈, 봉숭아물 들이는 꿈까지</h2>
 <p>손톱이 나오는 꿈을 장면별로 정리했습니다. 함부로 버린 손톱을 주워 먹은 쥐가 주인 행세를 한다는 쥐둔갑 설화, 음력 4월 봉선화로 손톱을 물들이던 풍습, 밤에 손톱 깎지 말라는 말의 근거까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/ear-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/ear-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/ear-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>귀 꿈 해몽 — 귀가 안 들리는 꿈, 귀를 뚫는 꿈, 귀걸이를 받는 꿈까지</h2>
 <p>귀가 나오는 꿈을 장면별로 정리했습니다. 정월 대보름 아침에 마시던 귀밝이술, 1,500년 전 신라 무덤에서 나온 금귀걸이, 1572년 선조가 내린 귀 뚫기 금지령까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/body-hair-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/body-hair-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/body-hair-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>몸에 털이 나는 꿈 해몽 — 털이 수북하게 자라는 꿈, 수염이 나는 꿈, 털이 빠지는 꿈까지</h2>
 <p>몸에 털이 많이 나는 꿈을 장면별로 정리했습니다. &quot;신체발부 수지부모&quot;라는 말과 1895년 단발령에 맞선 사람들, 흰 수염이 나면 오래 산다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/weight-gain-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/weight-gain-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/weight-gain-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>살찌는 꿈 해몽 — 갑자기 살이 찌는 꿈, 옷이 안 맞는 꿈, 살이 빠지는 꿈까지</h2>
 <p>살이 찌는 꿈을 장면별로 정리했습니다. &quot;살쪘다&quot;가 덕담이던 보릿고개 시절, 성인 열 명 중 네 명이 비만인 지금, 몸이 살찌거나 마르면 모두 흉하다는 옛 해몽서의 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sick-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/sick-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/sick-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>아파서 누워 있는 꿈 해몽 — 내가 앓아눕는 꿈, 가족이 아픈 꿈, 병이 낫는 꿈까지</h2>
 <p>몸이 아파 누워 있는 꿈을 장면별로 정리했습니다. 병을 바깥에서 들어온 &#x27;탈&#x27;로 보던 옛 사람들의 생각, 손발을 씻으면 묵은 병이 낫는다는 옛 해몽서의 구절, 건강 걱정이 꿈으로 이어지는 이유까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/foreigner-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/foreigner-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/foreigner-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>외국인 꿈 해몽 — 외국인과 대화하는 꿈, 외국어가 술술 나오는 꿈, 외국인 며느리·사위 꿈까지</h2>
 <p>외국인이 나오는 꿈을 장면별로 정리했습니다. 400년 전 제주에 표류해 조선 사람이 된 네덜란드 선원 박연, 13년을 조선에 머문 하멜 일행, 이제 인구의 5%가 넘는 국내 체류외국인 통계까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/beggar-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/beggar-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/beggar-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>거지 꿈 해몽 — 거지에게 돈을 주는 꿈, 내가 거지가 된 꿈, 노숙자가 나오는 꿈까지</h2>
 <p>거지와 노숙자가 나오는 꿈을 장면별로 정리했습니다. &quot;거지 꿈은 길몽&quot;이라는 말이 어디서 왔는지, 『주공해몽』의 &quot;가난하면 크게 길하다&quot;는 구절, 조선시대부터 장터를 돌던 각설이패와 각설이타령, 요즘 노숙인 통계까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/monk-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/monk-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/monk-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>스님 꿈 해몽 — 스님이 시주를 받으러 오는 꿈, 스님과 이야기하는 꿈, 내가 스님이 된 꿈까지</h2>
 <p>스님이 나오는 꿈을 장면별로 정리했습니다. 집집마다 발우를 들고 다니던 탁발, 신라 왕비가 황룡사 종을 시주한 기록, 1,500년 가까이 이어져 2020년 유네스코 인류무형문화유산이 된 연등회, 『주공해몽』의 스님 구절까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/teacher-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/teacher-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/teacher-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>선생님 꿈 해몽 — 옛 선생님을 만나는 꿈, 선생님께 혼나는 꿈, 돌아가신 은사가 나오는 꿈까지</h2>
 <p>선생님이 나오는 꿈을 장면별로 정리했습니다. 서당 훈장과 책 한 권을 떼면 떡을 돌리던 책씻이, 김홍도의 「서당」, 1958년 강경의 학생들이 아픈 선생님을 찾아간 데서 시작된 스승의 날까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/graduation-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/graduation-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/graduation-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>졸업식 꿈 해몽 — 졸업장을 받는 꿈, 졸업식에 못 가는 꿈, 졸업 못 하는 꿈까지</h2>
 <p>졸업식이 나오는 꿈을 장면별로 정리했습니다. 1946년 광복 후 첫 졸업식부터 불린 졸업식 노래, 졸업식 날의 짜장면과 벨벳 졸업장 보관통, 분필가루에서 밀가루로 바뀐 교복 뒤풀이까지 시대별 졸업식 풍경과 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/daughter-in-law-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/daughter-in-law-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/daughter-in-law-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>며느리 꿈 해몽 — 며느리가 나오는 꿈, 며느리와 다투는 꿈, 며느리가 임신한 꿈까지</h2>
 <p>며느리가 나오는 꿈을 장면별로 정리했습니다. 폐백상에서 시부모가 새 며느리 치마폭에 대추를 던져 주던 풍속, &quot;고추 당초 맵다 한들 시집살이 당할소냐&quot;던 옛 민요, 며느리가 아기를 안고 오는 꿈까지 시부모의 마음으로 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lost-child-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lost-child-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/lost-child-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>아이 잃어버리는 꿈 해몽 — 아이를 놓치는 꿈, 아이를 찾아 헤매는 꿈, 다시 찾는 꿈까지</h2>
 <p>아이를 잃어버리는 꿈을 장면별로 정리했습니다. 부모가 가장 많이 꾸는 악몽 가운데 하나이지만 실제로 무언가를 예고한다는 근거는 없습니다. 138일 동안 1만 명 넘는 가족을 다시 만나게 한 1983년 이산가족찾기 방송, 실종 신고된 아이 대부분이 가족 품으로 돌아온다는 통계까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/class-reunion-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/class-reunion-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/class-reunion-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>동창회 꿈 해몽 — 동창을 만나는 꿈, 학창 시절로 돌아가는 꿈, 모교에 가는 꿈까지</h2>
 <p>동창회와 학창 시절이 나오는 꿈을 장면별로 정리했습니다. 1941년부터 반세기 넘게 쓰다 1996년에야 바뀐 &#x27;국민학교&#x27;라는 이름, 1982년 이후 4,000곳 넘게 문을 닫은 학교들, 동창 앞에서 작아지는 꿈과 첫사랑이 나오는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/hwatu-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/hwatu-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/hwatu-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>화투 꿈 해몽 — 화투 치는 꿈, 광을 잡는 꿈, 화투판에서 돈 잃는 꿈까지</h2>
 <p>화투가 나오는 꿈을 장면별로 정리했습니다. 열두 달 꽃그림 48장, 정월 송학부터 12월 비까지 패의 뜻, 옛 어머니와 할머니들이 화투로 &#x27;재수보기&#x27;를 하던 풍습, 화투 패가 나오는 꿈을 길몽으로 보는 말이 어디까지 근거가 있는지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/photo-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/photo-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/photo-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>사진 꿈 해몽 — 사진 찍는 꿈, 옛날 사진을 보는 꿈, 사진이 찢어지는 꿈까지</h2>
 <p>사진이 나오는 꿈을 장면별로 정리했습니다. 1883년 서울에 처음 문을 연 사진관, 1884년에 찍힌 고종의 사진, 옛 앨범을 넘기는 꿈과 가족사진에서 누가 빠진 꿈, 영정 사진이 나오는 꿈까지 근거와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sibling-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/sibling-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/sibling-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>형제 꿈 해몽 — 형제와 싸우는 꿈, 돌아가신 형제 꿈, 형제가 아픈 꿈까지</h2>
 <p>형제자매가 나오는 꿈을 장면별로 정리했습니다. 아침에는 형이 아우를, 저녁에는 아우가 형을 찾아갔다는 예산 이성만·이순 형제의 효제비, 형제가 헤어지면 말다툼이 생긴다는 옛 해몽서 구절, 어린 시절 형제가 나오는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/clock-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/clock-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/clock-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>시계 꿈 해몽 — 시계가 멈추는 꿈, 시계를 잃어버리는 꿈, 시간이 안 맞는 꿈까지</h2>
 <p>시계가 나오는 꿈을 장면별로 정리했습니다. 꿈속 시계는 다시 볼 때마다 숫자가 바뀐다는 자각몽 연구자들의 관찰, 세종 때 글 모르는 백성도 시간을 읽도록 열두 동물을 그려 넣은 해시계 앙부일구, 시계가 멈추거나 거꾸로 가는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/key-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/key-dream/" data-cat="상징별" data-group="집·이사">
 <img src="/dream-assets/key-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>열쇠 꿈 해몽 — 열쇠를 잃어버리는 꿈, 열쇠를 받는 꿈, 문이 안 열리는 꿈까지</h2>
 <p>열쇠와 자물쇠가 나오는 꿈을 장면별로 정리했습니다. 시어머니가 며느리에게 곳간 열쇠 꾸러미를 넘겨주던 안방물림 풍습, 붕어와 박쥐 모양으로 복을 빌던 조선의 자물쇠, 남산의 사랑의 자물쇠까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/umbrella-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/umbrella-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/umbrella-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>우산 꿈 해몽 — 우산을 잃어버리는 꿈, 우산을 같이 쓰는 꿈, 우산이 뒤집히는 꿈까지</h2>
 <p>우산이 나오는 꿈을 장면별로 정리했습니다. 옛 해몽서가 &#x27;남과 우산을 나누면 흩어진다&#x27;고 적은 구절, 들기름 먹인 한지로 만든 한국 전통 지우산과 그 명맥을 혼자 이어 온 장인 이야기, 우산 없이 비를 맞는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fox-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/fox-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/fox-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>여우꿈 해몽 — 여우가 집에 들어오는 꿈, 여우에게 홀리는 꿈, 구미호 꿈까지</h2>
 <p>여우가 나오는 꿈을 장면별로 정리했습니다. 왜 한국 옛이야기에서 여우는 사람을 홀리는 요물이 되었는지, 여우 구슬 설화, 한때 사라졌던 토종 여우가 소백산에서 다시 살아가는 이야기, 여우가 나를 따라오는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/contract-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/contract-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/contract-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>도장 찍는 꿈 해몽 — 계약서에 도장 찍는 꿈, 도장을 잃어버리는 꿈, 서류에 사인하는 꿈까지</h2>
 <p>계약서에 도장을 찍거나 서류에 서명하는 꿈을 장면별로 정리했습니다. 옛 해몽서가 도장을 지니는 꿈을 &#x27;이름이 난다&#x27;고 적은 구절, 1914년부터 110년 동안 이어진 한국의 인감 문화와 한 해 3천만 통 가까이 발급되는 인감증명서, 도장이 안 찍히는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/rice-cake-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/rice-cake-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/rice-cake-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>떡 먹는 꿈 해몽 — 떡을 나눠 먹는 꿈, 시루떡 꿈, 떡이 목에 걸리는 꿈까지</h2>
 <p>떡을 먹거나 나누는 꿈을 장면별로 정리했습니다. 옛 해몽서가 떡과 밥 먹는 꿈을 오히려 &#x27;뜻대로 안 된다&#x27;고 적은 구절, 떡을 나눠 먹는 관습까지 국가무형유산이 된 &#x27;떡 만들기&#x27;, 6년 새 65% 커진 떡 시장, 시루떡이 고사와 이사에 쓰인 이유까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/deer-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/deer-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/deer-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>사슴꿈 해몽 — 사슴이 집에 들어오는 꿈, 사슴을 쫓는 꿈, 고라니 꿈까지</h2>
 <p>사슴이나 고라니가 나오는 꿈을 장면별로 정리했습니다. 옛 해몽서가 &#x27;사슴이 집에 있으면 벼슬과 녹봉을 얻는다&#x27;고 적은 구절, 십장생 속 사슴, 남한에서 야생 사슴이 1940년대에 사라진 이야기, 세계적으로는 귀하지만 한국에서는 흔한 고라니까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/frog-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/frog-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/frog-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>개구리꿈 해몽 — 개구리가 집에 들어오는 꿈, 두꺼비 꿈, 개구리 우는 꿈까지</h2>
 <p>개구리나 두꺼비가 나오는 꿈을 장면별로 정리했습니다. 금빛 개구리 아이가 왕이 된 동부여 금와왕 이야기, 선덕여왕이 겨울 개구리 울음으로 적을 알아챘다는 기록, 청개구리 설화, 세계 양서류의 40%가 멸종 위기라는 연구까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/magpie-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/magpie-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/magpie-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>까치꿈·까마귀꿈 해몽 — 까치가 우는 꿈, 까마귀 떼 꿈, 새가 집에 들어오는 꿈까지</h2>
 <p>까치와 까마귀가 나오는 꿈을 장면별로 정리했습니다. 왜 한국에서는 까치를 반기고 까마귀를 꺼렸는지, 옛 해몽서가 두 새가 함께 우는 꿈을 &#x27;술과 음식이 생긴다&#x27;고 적은 구절, 거울 속 자기를 알아보는 까치 연구, 견우와 직녀의 오작교가 있는 남원 광한루까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/neighbor-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/neighbor-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/neighbor-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>이웃 꿈 해몽 — 옆집 사람이 나오는 꿈, 이웃과 싸우는 꿈, 이웃이 찾아오는 꿈까지</h2>
 <p>이웃이나 옆집 사람이 꿈에 나오는 이유를 장면별로 정리했습니다. 옛 해몽서가 남과 집 문제로 다투는 꿈을 흉하게 적은 구절, 한국 가구 절반 이상이 아파트에 살고 층간소음 상담이 한 해 3만 건이 넘는다는 통계, 부산 감천문화마을 이야기까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/bear-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/bear-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/bear-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>곰꿈 해몽 — 곰이 집에 들어오는 꿈, 곰에게 쫓기는 꿈, 곰 태몽까지</h2>
 <p>곰이 나오는 꿈을 장면별로 정리했습니다. 3천 년 전 『시경』이 곰 꿈을 &#x27;아들 낳을 징조&#x27;라 적은 구절, 단군신화 속 곰과 웅녀, 지리산에 돌아온 반달가슴곰이 90마리 가까이 늘어난 이야기, 곰에게 쫓기는 꿈과 곰을 껴안는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/hometown-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/hometown-dream/" data-cat="상황별" data-group="집·이사">
 <img src="/dream-assets/hometown-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>고향 꿈 해몽 — 고향 집에 가는 꿈, 고향 길을 헤매는 꿈, 고향 사람들이 나오는 꿈까지</h2>
 <p>고향이 꿈에 나오는 이유를 장면별로 정리했습니다. 그리움(향수)이 실제로 몸을 따뜻하게 느끼게 한다는 연구, 명절마다 3천만 명이 고향을 오가는 한국의 풍경, 사람이 지금도 사는 순천 낙안읍성 이야기, 고향 집이 사라진 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/knife-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/knife-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/knife-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>칼꿈·가위꿈 해몽 — 칼을 받는 꿈, 칼을 가는 꿈, 가위로 자르는 꿈까지</h2>
 <p>칼이나 가위가 나오는 꿈을 장면별로 정리했습니다. 옛 해몽서가 칼 꿈을 스무 줄 넘게 적으며 의외로 &#x27;길하다&#x27;는 쪽이 많았던 이유, 꿈이 위협 상황을 연습한다는 이론, 조선 여성이 차던 은장도 이야기, 칼을 잃어버리는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/land-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/land-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/land-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>땅 사는 꿈 해몽 — 논밭을 사는 꿈, 농사짓는 꿈, 벼가 누렇게 익은 꿈까지</h2>
 <p>땅이나 논밭을 사는 꿈을 장면별로 정리했습니다. 옛 해몽서가 남의 땅을 사는 꿈과 곡식이 무성한 꿈을 길하게 적은 구절, 한국 가구 자산의 4분의 3이 땅과 집 같은 실물자산이라는 통계, 남해 다랭이논 이야기까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/bridge-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/bridge-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/bridge-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>다리 건너는 꿈 해몽 — 다리가 무너지는 꿈, 끊어진 다리, 흔들다리 꿈까지</h2>
 <p>다리를 건너는 꿈을 장면별로 정리했습니다. 옛 해몽서가 다리를 새로 놓거나 고치는 꿈을 &#x27;화합&#x27;으로 읽은 이유, 정월대보름 다리밟기 풍속, 무너지는 다리와 끊어진 다리, 흔들다리와 건너지 못하는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/drinking-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/drinking-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/drinking-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>술 마시는 꿈 해몽 — 술에 취하는 꿈, 끊은 술을 다시 마시는 꿈, 누가 술을 권하는 꿈까지</h2>
 <p>술 마시는 꿈을 장면별로 정리했습니다. 옛 해몽서가 같은 술 꿈을 장수와 구설, 부귀와 병으로 엇갈리게 적은 이유, 술을 끊은 사람 셋 중 한 명이 꾼다는 &#x27;다시 마시는 꿈&#x27; 연구, 자기 전 술이 꿈을 생생하게 만드는 이유까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/meat-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/meat-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/meat-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>고기 먹는 꿈 해몽 — 고기 굽는 꿈, 생고기 꿈, 소고기·돼지고기 꿈까지</h2>
 <p>고기를 먹는 꿈을 장면별로 정리했습니다. 옛 해몽서가 &#x27;익힌 고기는 길하고 날고기는 흉하다&#x27;고 적은 구절, 한국인이 이제 쌀보다 고기를 더 먹는다는 통계, 고기 굽는 꿈과 함께 먹는 꿈, 고기를 못 먹는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/blind-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/blind-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/blind-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>눈이 안 보이는 꿈 해몽 — 앞이 캄캄한 꿈, 눈을 못 뜨는 꿈, 다시 보이는 꿈까지</h2>
 <p>꿈에서 눈이 안 보이거나 눈을 뜰 수 없었던 꿈을 장면별로 정리했습니다. 꿈속 &#x27;보는 것&#x27;이 실제로 어떻게 만들어지는지에 관한 연구, 시각장애인의 꿈 연구, 한국에서 가장 많이 하는 수술이 백내장이라는 통계, 심청가의 눈 뜨는 장면까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/mother-in-law-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/mother-in-law-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/mother-in-law-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>시어머니 꿈 해몽 — 시어머니와 싸우는 꿈, 돌아가신 시어머니 꿈, 시어머니가 음식 주는 꿈까지</h2>
 <p>시어머니가 나오는 꿈을 장면별로 정리했습니다. 옛 해몽서에 시어머니 항목이 거의 없는 이유, 기혼 여성 열 명 중 여섯이 시댁 방문을 불편해한다는 조사, 싸우는 꿈과 다정한 꿈, 돌아가신 시어머니 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/divorce-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/divorce-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/divorce-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>이혼하는 꿈 해몽 — 남편과 이혼하는 꿈, 아내가 이혼하자는 꿈, 부모님이 이혼하는 꿈까지</h2>
 <p>이혼하는 꿈을 장면별로 정리했습니다. 옛 해몽서는 이혼을 &#x27;거울이 깨지는 꿈&#x27;이나 &#x27;잔치에 부부가 나란히 앉는 꿈&#x27;으로 적었다는 의외의 사실, 실제 이혼 통계, 내가 이혼하는 꿈과 부모님이 이혼하는 꿈의 차이까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/military-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/military-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/military-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>군대 가는 꿈 해몽 — 군대 다시 가는 꿈, 재입대 꿈, 아들이 군대 가는 꿈까지</h2>
 <p>제대한 지 수십 년이 지나도 군대 다시 가는 꿈을 꾸는 이유를 정리했습니다. 병역을 마친 남성 290명 조사에서 열 명 중 여섯이 군대 꿈을 꿨고, 군 생활을 힘들게 기억할수록 재입대 꿈이 많았다는 연구, 시험 꿈과 닮은 점, 아들이 입대하는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/twins-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/twins-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/twins-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>쌍둥이 꿈 해몽 — 쌍둥이 태몽, 쌍둥이 낳는 꿈, 나와 똑같은 사람이 나오는 꿈까지</h2>
 <p>쌍둥이가 나오는 꿈을 장면별로 정리했습니다. 쌍둥이 태몽으로 전해지는 이야기, 출생아 스무 명 중 한 명꼴로 늘어난 다태아 통계, 쌍둥이를 낳는 꿈과 돌보는 꿈, 나와 똑같이 생긴 사람을 만나는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/boat-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/boat-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/boat-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>배 타는 꿈 해몽 — 배 타고 강 건너는 꿈, 배가 가라앉는 꿈, 배를 놓치는 꿈까지</h2>
 <p>배를 타는 꿈을 장면별로 정리했습니다. 옛 해몽서에 배 꿈이 스무 줄 가까이 적혀 있는 이유, 배 안에 물이 차는 꿈을 오히려 재물로 읽은 기록, 누구와 탔는지와 배가 어디에 있었는지로 나눠 보는 법까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/cheating-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/cheating-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/cheating-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>바람피우는 꿈 해몽 — 남편·아내가 바람피우는 꿈, 애인이 바람난 꿈, 내가 바람피우는 꿈까지</h2>
 <p>배우자나 애인이 바람피우는 꿈, 내가 바람피우는 꿈을 장면별로 정리했습니다. 옛 해몽서는 바람을 꿈의 &#x27;장면&#x27;이 아니라 &#x27;결과&#x27;로 적었다는 의외의 사실, 이런 꿈을 꾼 다음 날 실제로 달라진 것을 기록한 연구까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/grandchild-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/grandchild-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/grandchild-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>손주 꿈 해몽 — 손주를 안는 꿈, 부모님이 손주를 안고 있는 꿈, 아직 없는 손주가 나온 꿈까지</h2>
 <p>손주가 나오는 꿈을 장면별로 정리했습니다. 내가 할머니·할아버지가 된 꿈, 부모님이 손주를 안고 있는 꿈, 할머니가 손주 태몽을 꾸는 풍습까지. 옛 기록이 자손 꿈을 어떻게 적었는지와 현대 관점을 나눠 봅니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/childbirth-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/childbirth-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/childbirth-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>아기 낳는 꿈 해몽 — 출산하는 꿈, 아기를 안는 꿈, 태몽 여부까지</h2>
 <p>아기 낳는 꿈을 정리했습니다. 임신 후기에 출산 꿈이 늘어난다는 연구는 있지만, 꿈으로 임신이나 성별을 알 수 있다는 근거는 없습니다. 순서가 반대인 이유를 연구 수치와 함께 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/flood-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/flood-dream/" data-cat="상황별" data-group="물·불·자연">
 <img src="/dream-assets/flood-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>홍수 꿈 해몽 — 물이 불어나는 꿈, 집이 잠기는 꿈, 흙탕물 꿈까지</h2>
 <p>홍수 꿈을 정리했습니다. 옛 해몽서는 강물이 넘치는 장면을 크게 길하다고 적었습니다. 지금 감각과 정반대입니다. 물이 불어나는 속도, 맑았는지 탁했는지, 잠긴 곳까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/injury-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/injury-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/injury-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>다치는 꿈 해몽 — 칼에 베이는 꿈, 아픔이 느껴진 꿈, 남이 다치는 꿈까지</h2>
 <p>다치는 꿈을 정리했습니다. 꿈 일지 3,045개 중 통증이 명확히 언급된 건 18개, 0.59%뿐이었습니다. 아픔이 기억나는지가 왜 갈림길인지, 옛 해몽서가 다치는 장면을 어떻게 적었는지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/snow-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/snow-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/snow-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>눈 오는 꿈 해몽 — 눈이 쌓이는 꿈, 눈길을 걷는 꿈, 눈이 녹는 꿈까지</h2>
 <p>눈 오는 꿈을 정리했습니다. 옛 해몽서는 눈이 몸에 떨어지면 만사가 이루어진다고, 몸에 묻지 않으면 다르게 적었습니다. 쌓인 눈, 녹는 눈, 눈길을 걷는 꿈까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/stairs-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/stairs-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/stairs-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>계단 꿈 해몽 — 끝없는 계단, 내려가지 못하는 꿈, 계단에서 떨어지는 꿈까지</h2>
 <p>계단 오르는 꿈을 정리했습니다. 오르면 성공이고 내려가면 실패라는 얘기는 연구에서 확인되지 않았습니다. 끝없는 계단, 못 내려가는 꿈, 좁은 계단까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/urine-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/urine-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/urine-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>소변 꿈 해몽 — 화장실 찾는 꿈, 문이 없는 화장실, 소변보는 꿈까지</h2>
 <p>소변 꿈을 정리했습니다. 6,991개 꿈을 분석한 연구에서 화장실 꿈은 2.5%였고, 그중 침대를 적신 사례는 한 건도 없었습니다. 화장실 찾는 꿈, 더러운 화장실, 문이 없는 칸까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/moving-house-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/moving-house-dream/" data-cat="상황별" data-group="집·이사">
 <img src="/dream-assets/moving-house-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>이사 꿈 해몽 — 이삿짐 싸는 꿈, 짐이 끝나지 않는 꿈, 옛날 집으로 다시 이사 가는 꿈까지</h2>
 <p>이사하는 꿈을 장면별로 정리했습니다. 옛 해몽서에서 이사는 꿈의 '결과'로 적혔다는 의외의 사실, 짐이 끝나지 않는 꿈, 원치 않는 이사, 예전 집으로 돌아가는 꿈까지 전통 기록과 현대 연구로 나눠 봅니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lotto-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lotto-dream/" data-cat="상황별" data-group="돈·재물">
 <img src="/dream-assets/lotto-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>로또 꿈 해몽 — 당첨되는 꿈, 번호가 보인 꿈, 1등 당첨자들이 꿨다는 꿈까지</h2>
 <p>로또에 당첨되는 꿈, 꿈에서 번호를 본 꿈을 정리했습니다. 1등 당첨자 168명 설문에서 실제로 많았던 꿈, 옛 기록이 '공돈'으로 적은 장면, 그리고 꿈속 숫자를 믿기 어려운 이유까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lost-wallet-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/lost-wallet-dream/" data-cat="상징별" data-group="돈·재물">
 <img src="/dream-assets/lost-wallet-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>지갑 꿈 해몽 — 지갑 잃어버리는 꿈, 지갑 줍는 꿈, 주운 지갑을 돌려주는 꿈까지</h2>
 <p>지갑을 잃어버리는 꿈과 줍는 꿈을 장면별로 정리했습니다. 40개국 1만 7천 개 지갑 실험이 보여 준 의외의 결과, 옛 해몽서가 '주운 것을 돌려주는 꿈'을 따로 적은 이유, 빈 지갑과 두툼한 지갑 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/deceased-spouse-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/deceased-spouse-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/deceased-spouse-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>돌아가신 남편·아내 꿈, 배우자가 죽는 꿈 해몽 — 다시 만난 꿈과 잃는 꿈은 다르게 읽는다</h2>
 <p>돌아가신 남편이나 아내가 꿈에 나온 경우, 그리고 살아 있는 배우자나 연인이 죽는 꿈을 나눠 정리했습니다. 배우자를 잃은 사람 절반 가까이가 겪는다는 연구, 옛 해몽이 죽음 꿈을 뒤집어 읽은 이유, 장면별 해석까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 11분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/ancestor-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/ancestor-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/ancestor-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>조상꿈 해몽 — 조상이 음식을 주는 꿈, 말없이 서 있는 꿈, 화난 조상 꿈까지 상황별로</h2>
 <p>조상이 꿈에 나왔다면 먼저 무엇을 했는지부터 보세요. 음식을 준 꿈, 말을 건 꿈, 말없이 바라본 꿈, 화난 얼굴이었던 꿈까지 한국·중국 옛 기록과 사별 꿈 연구로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 12분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/unlocked-door-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/unlocked-door-dream/" data-cat="상황별" data-group="집·이사">
 <img src="/dream-assets/unlocked-door-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>문이 안 잠기는 꿈 해몽 — 누가 들어오는 꿈, 문이 열려 있는 꿈까지</h2>
 <p>문이 안 잠기거나 누가 침입하는 꿈을 정리했습니다. 옛 해몽서는 문이 열린 것을 크게 길하게, 막힌 것을 흉하게 적었습니다. 지금 감각과 정반대입니다. 안 잠기는 문, 침입자, 창문까지 전통 기록과 현대 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/shoes-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/shoes-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/shoes-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>신발 꿈 해몽 — 신발 잃어버리는 꿈, 한 짝만 없는 꿈, 맨발 꿈까지</h2>
 <p>신발 꿈을 정리했습니다. 옛 해몽서에서 신발 항목의 결론은 대부분 사람이었습니다. 신을 잃으면 사람이 떠나고 빌려 얻으면 도움을 얻는다고 적혀 있습니다. 잃은 신발, 안 맞는 신발, 맨발까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/ring-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/ring-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/ring-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>반지 꿈 해몽 — 반지가 빠지는 꿈, 잃어버리는 꿈, 반지를 받는 꿈까지</h2>
 <p>반지 꿈을 정리했습니다. 옛 해몽서에서 반지는 거울과 같은 장에 묶여 있었고, 그 장을 지배하는 축은 온전한지 깨졌는지였습니다. 빠진 반지, 잃어버린 반지, 받은 반지까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/public-embarrassment-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/public-embarrassment-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/public-embarrassment-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>사람들 앞에서 망신당하는 꿈 — 알몸인 꿈, 실수하는 꿈까지 상황별로</h2>
 <p>사람들 앞에서 망신당하거나 알몸인 꿈을 정리했습니다. 한국 민속 기록은 발가벗는 꿈을 좋은 일이 생기는 쪽으로 적었습니다. 알몸, 옷차림, 실수, 아무도 안 보던 꿈까지 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/mountain-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/mountain-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/mountain-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>산에 오르는 꿈 해몽 — 정상에 오른 꿈, 못 오른 꿈, 산이 무너지는 꿈까지</h2>
 <p>산에 오르는 꿈을 정리했습니다. 옛 해몽서는 오르는 것 자체를 길하게 봤고, 흉하게 적은 건 오르다 떨어지거나 무너지는 쪽이었습니다. 정상, 중턱, 내려오는 길까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/missing-flight-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/missing-flight-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/missing-flight-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>비행기 놓치는 꿈 해몽 — 공항에서 늦는 꿈, 짐을 못 싸는 꿈까지</h2>
 <p>비행기 놓치는 꿈을 정리했습니다. 늦게 도착하는 꿈은 전형적 꿈 척도의 정식 문항이고, 열 명 중 넷 가까이가 겪는 장면입니다. 짐, 여권, 게이트, 검색대까지 무엇이 발목을 잡았는지로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lost-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lost-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/lost-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>길 잃는 꿈 해몽 — 낯선 길, 갈림길, 길이 끊긴 꿈까지 상황별로</h2>
 <p>길 잃는 꿈 해몽을 정리했습니다. 돈황에서 나온 옛 꿈풀이는 길을 잃으면 구하는 바를 이루지 못한다고 적었습니다. 갈림길, 끊긴 길, 어두운 길, 누구와 함께 걸었는지까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lost-belongings-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lost-belongings-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/lost-belongings-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>물건 잃어버리는 꿈 해몽 — 지갑, 가방, 열쇠, 신분증 잃은 꿈까지</h2>
 <p>중요한 물건을 잃어버리는 꿈을 정리했습니다. 옛 해몽서는 물건마다 항목을 따로 두었고 결론이 제각각이었습니다. 지갑, 열쇠, 가방, 신발, 신분증까지 무엇을 잃었는지로 나눠 전통 기록과 현대 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/insect-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/insect-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/insect-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>벌레 꿈 해몽 — 거미 꿈, 벌레 떼 꿈, 몸에서 벌레가 나오는 꿈까지</h2>
 <p>벌레 꿈을 정리했습니다. 옛 해몽서는 벌레를 한 덩어리로 보지 않고 종류마다 다른 항목을 뒀습니다. 지네에게 물리면 장수하고 모기에게 물리면 잃는다고 적혀 있습니다. 거미, 벌레 떼까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/gold-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/gold-dream/" data-cat="상징별" data-group="돈·재물">
 <img src="/dream-assets/gold-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>금 꿈 해몽 — 금을 줍는 꿈, 금반지 꿈, 금이 쌓여 있는 꿈까지</h2>
 <p>금 꿈을 정리했습니다. 옛 해몽서는 금은보화를 부귀로 적으면서도 품에 가득한 장면만 크게 흉하다고 적었습니다. 줍는 꿈, 쌓인 꿈, 나누는 꿈까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/friend-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/friend-dream/" data-cat="상징별" data-group="사람·관계">
 <img src="/dream-assets/friend-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>친구 꿈 해몽 — 오래 못 본 친구, 연락 끊긴 친구, 친구와 싸우는 꿈까지</h2>
 <p>친구 꿈을 정리했습니다. 꿈에 나오는 현실 인물 중 가까운 친구가 차지하는 비율은 가족과 거의 같았습니다. 오래 못 본 친구, 멀어진 친구, 변해 있던 친구까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/flower-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/flower-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/flower-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>꽃 꿈 해몽 — 꽃이 피는 꿈, 시드는 꿈, 꽃을 받는 꿈까지 상황별로</h2>
 <p>꽃 꿈을 정리했습니다. 옛 해몽서에는 꽃을 나누면 흩어진다는 구절이 있습니다. 피는 꿈, 시드는 꿈, 받는 꿈, 꺾는 꿈, 태몽으로서의 꽃까지 전통 기록과 현대 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/elevator-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/elevator-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/elevator-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>엘리베이터 꿈 해몽 — 추락하는 꿈, 멈추는 꿈, 문이 안 열리는 꿈까지</h2>
 <p>엘리베이터 꿈을 정리했습니다. 옛 해몽서는 떨어지는 장면을 흉하게 적었지만 갇히는 장면은 오히려 길하게 적었습니다. 추락, 정지, 문이 안 열림, 층수까지 전통 기록과 현대 꿈 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/eating-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/eating-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/eating-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>밥 먹는 꿈 해몽 — 혼자 먹는 꿈, 같이 먹는 꿈, 맛이 느껴진 꿈까지</h2>
 <p>밥 먹는 꿈을 정리했습니다. 꿈에서 맛을 느끼는 일은 1% 안팎으로 드뭅니다. 옛 해몽서는 같이 먹는 장면을 부귀로, 잔칫상을 다르게 적었습니다. 혼자 먹는 꿈, 함께 먹는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/earthquake-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/earthquake-dream/" data-cat="상황별" data-group="물·불·자연">
 <img src="/dream-assets/earthquake-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>지진 꿈 해몽 — 땅이 흔들리는 꿈, 갈라지는 꿈, 건물이 무너지는 꿈까지</h2>
 <p>지진 꿈을 정리했습니다. 옛 해몽서는 땅이 움직이는 장면을 길하게, 갈라지는 장면을 흉하게 적었습니다. 흔들림과 균열을 갈랐습니다. 대피하는 꿈, 무너지는 꿈까지 상황별로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/drowning-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/drowning-dream/" data-cat="상황별" data-group="물·불·자연">
 <img src="/dream-assets/drowning-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>물에 빠지는 꿈 해몽 — 빠져나온 꿈, 못 나온 꿈, 남이 빠진 꿈까지</h2>
 <p>물에 빠지는 꿈을 정리했습니다. 옛 해몽서는 빠진 것을 흉으로 적지 않았습니다. 조건이 하나 붙어 있었는데 '나오지 못하면'이었습니다. 빠져나온 꿈, 구조된 꿈, 남이 빠진 꿈까지 전통 기록과 현대 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/clothes-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/clothes-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/clothes-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>옷 꿈 해몽 — 새 옷 입는 꿈, 옷이 더러워지는 꿈, 흰 옷 꿈까지 상황별로</h2>
 <p>옷 꿈을 정리했습니다. 옛 해몽서는 옷을 색으로도 나눴지만, 같은 색이라도 혼자 입었는지 여럿이 입었는지로 결론이 갈렸습니다. 새 옷, 해진 옷, 더러워진 옷, 상복까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/celebrity-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/celebrity-dream/" data-cat="상징별" data-group="사람·관계">
 <img src="/dream-assets/celebrity-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>연예인 꿈 해몽 — 아이돌 꿈, 대통령 꿈, 유명인과 친해지는 꿈까지</h2>
 <p>연예인이 나오는 꿈을 정리했습니다. 좋아하는 정도와 그 인물이 꿈에 나오는 빈도 사이에 양의 관련이 관찰됐습니다. 옛 해몽서에는 왕과 귀인을 다룬 장이 통째로 있고, 축이 뜻밖입니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/cant-run-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/cant-run-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/cant-run-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>뛰는데 안 나가는 꿈 — 발이 안 떨어지는 꿈, 몸이 무거운 꿈까지</h2>
 <p>뛰는데 앞으로 안 나가는 꿈을 정리했습니다. 자는 동안 근육은 실제로 힘이 빠져 있습니다. 발이 안 떨어지는 꿈, 물속처럼 무거운 꿈, 쫓기는데 못 뛰는 꿈까지 몸의 상태와 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/broken-phone-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/broken-phone-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/broken-phone-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>휴대폰 꿈 해몽 — 전화가 안 걸리는 꿈, 폰이 고장 나는 꿈까지</h2>
 <p>휴대폰이 고장 나거나 연락이 끊기는 꿈을 정리했습니다. 매일 손에 쥐고 사는 물건인데 꿈에는 3% 안팎에서만 나타납니다. 전화가 안 걸리는 꿈, 번호가 안 눌리는 꿈, 배터리가 나가는 꿈을 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/authority-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/authority-dream/" data-cat="상징별" data-group="사람·관계">
 <img src="/dream-assets/authority-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>상사 꿈 해몽 — 선생님이 나오는 꿈, 혼나는 꿈, 직장 꿈까지 상황별로</h2>
 <p>상사나 선생님이 나오는 꿈을 정리했습니다. 성인의 꿈 다섯 개 중 하나가 직장과 관련된다는 조사가 있습니다. 혼나는 꿈, 평가받는 꿈, 졸업했는데 선생님이 나오는 꿈까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/voiceless-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/voiceless-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/voiceless-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>목소리 안 나오는 꿈 — 소리 지르려는데 안 나오는 꿈, 말이 막히는 꿈까지</h2>
 <p>목소리가 안 나오는 꿈을 정리했습니다. 잠에서 깨는 순간에도 말이 안 나오고 몸이 안 움직였다면 수면마비일 수 있습니다. 해몽보다 먼저 볼 것과, 꿈속에서 말이 막히는 장면을 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/typhoon-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/typhoon-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/typhoon-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>태풍꿈 해몽 — 바람에 날리는 꿈, 창문이 흔들리는 꿈, 태풍이 지나간 꿈까지</h2>
 <p>태풍꿈 해몽을 상황별로 정리했습니다. 옛 해몽서에서 바람은 파괴가 아니라 소식을 나르는 것이었습니다. 한가운데 있던 꿈, 버틴 꿈, 지나간 뒤의 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/turtle-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/turtle-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/turtle-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>거북이꿈 해몽 — 거북이가 집에 들어오는 꿈, 바다거북 꿈, 태몽까지</h2>
 <p>거북이꿈 해몽을 상황별로 정리했습니다. 조선 실학자 이익은 거북과 자라가 꿈에 나타나 억울함을 호소한다고 적었습니다. 집에 들어온 꿈, 물속의 거북, 잡은 꿈, 태몽까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/tree-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/tree-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/tree-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>나무 꿈 해몽 — 큰 나무 꿈, 나무가 쓰러지는 꿈, 열매 달린 나무 태몽까지</h2>
 <p>나무 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 나무에 오른 꿈과 나무 아래 선 꿈을 다르게 적었습니다. 마른 나무, 부러진 나무, 심은 꿈, 벤 꿈, 집에 난 나무까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/stranger-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/stranger-dream/" data-cat="상징별" data-group="사람·관계">
 <img src="/dream-assets/stranger-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>모르는 사람 꿈 해몽 — 낯선 사람이 쫓아오는 꿈, 얼굴이 기억 안 나는 꿈까지</h2>
 <p>모르는 사람 꿈 해몽을 정리했습니다. 옛 해몽 목록도 얼굴을 묻지 않았고, 남에게 당하는 장면은 대체로 길하게 적었습니다. 낯선 사람이 쫓아온 꿈, 도와준 꿈, 얼굴이 흐릿했던 꿈을 전통 기록과 현대 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/star-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/star-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/star-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>별꿈 해몽 — 별똥별, 별을 줍는 꿈, 별이 쏟아지는 태몽까지</h2>
 <p>별꿈 해몽을 상황별로 정리했습니다. 옛 목록은 별이 떨어지면 송사가 생긴다고 적었는데, 자장과 원효와 김유신의 태몽은 모두 별이 떨어지는 꿈이었습니다. 그 차이가 어디서 갈리는지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sky-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/sky-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/sky-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>하늘꿈 해몽 — 맑은 하늘, 붉은 하늘, 하늘이 갈라지는 꿈까지</h2>
 <p>하늘꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 하늘을 하나로 묶지 않고 개었는지 밝았는지 붉었는지 갈라졌는지로 나눴습니다. 맑은 하늘, 붉은 하늘, 구름 낀 하늘, 하늘로 올라간 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/recurring-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/recurring-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/recurring-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>반복되는 꿈 의미 — 같은 꿈이 계속 나오는 이유와 끊는 방법</h2>
 <p>반복되는 꿈을 정리했습니다. 몇 번째부터 의미가 생긴다는 기준은 없습니다. 같은 돼지꿈을 세 번 꾼 옛 설화는 회차마다 다르게 풀었고, 고려의 이규보는 같은 꿈을 6~7년 꿨습니다. 횟수 대신 무엇을 봐야 하는지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/rain-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/rain-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/rain-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>비 오는 꿈 해몽 — 소나기, 장맛비, 비 맞는 꿈, 비 피하는 꿈까지</h2>
 <p>비 오는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 비를 맞는 꿈도 피하는 꿈도 모두 길하다고 적었습니다. 그럼 무엇이 갈렸는지, 소나기와 장맛비, 천둥과 번개까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/moon-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/moon-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/moon-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>달꿈 해몽 — 보름달, 초승달, 달이 두 개인 꿈, 달 삼키는 태몽까지</h2>
 <p>달꿈 해몽을 상황별로 정리했습니다. 옛 태몽 기록은 달과 반달을 아예 다른 것으로 쳤습니다. 달을 삼킨 꿈, 품은 꿈, 어두운 달, 달이 두 개인 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/mirror-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/mirror-dream/" data-cat="상징별" data-group="일상·물건·음식">
 <img src="/dream-assets/mirror-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>거울 꿈 해몽 — 거울이 깨지는 꿈, 거울 속 내가 다른 꿈까지</h2>
 <p>거울 꿈 해몽을 상황별로 정리했습니다. 같은 거울 깨지는 꿈을 한쪽 기록은 이별로, 다른 기록은 과거 급제로 풀었습니다. 깨진 거울, 흐린 거울, 얼굴이 달랐던 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/house-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/house-dream/" data-cat="상징별" data-group="집·이사">
 <img src="/dream-assets/house-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>집 꿈 해몽 — 모르는 집, 옛날 살던 집, 낯선 방이 나온 꿈까지</h2>
 <p>집 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 낯선 집인지를 묻지 않고 집의 상태를 물었습니다. 모르는 집, 빈집, 무너지는 집, 이사하는 꿈, 옛날 살던 집까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/haircut-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/haircut-dream/" data-cat="상황별" data-group="몸·건강">
 <img src="/dream-assets/haircut-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>머리카락 자르는 꿈 해몽 — 머리 깎는 꿈, 머리 빠지는 꿈, 남이 자른 꿈까지</h2>
 <p>머리카락 자르는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 자르는 것과 빠지는 것을 나눠 적었는데 결론은 둘 다 같았습니다. 내가 자른 꿈, 남이 자른 꿈, 빠지는 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fruit-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/fruit-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/fruit-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>과일 꿈 해몽 — 과일 따는 꿈, 익은 과일과 썩은 과일, 과일 태몽까지</h2>
 <p>과일 꿈 해몽을 상황별로 정리했습니다. 옛 태몽 분류에서 성별을 가른 건 과일의 종류가 아니라 익었는지였습니다. 익은 과일, 안 익은 과일, 먹은 꿈, 과수원 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/family-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/family-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/family-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>가족 꿈 해몽 — 부모님 꿈, 형제 꿈, 가족이 싸우는 꿈까지 상황별로</h2>
 <p>가족 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 형제가 다투는 꿈과 집안 사람이 다투는 꿈을 정반대로 적었습니다. 부모님 꿈, 가족이 아픈 꿈, 얼굴이 달랐던 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/crying-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/crying-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/crying-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>우는 꿈 해몽 — 소리 내어 우는 꿈, 남이 우는 꿈, 울다 깬 꿈까지</h2>
 <p>우는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 소리 내어 크게 우는 꿈을 즐거움으로, 자리에 누워 혼자 우는 꿈을 크게 흉하게 적었습니다. 누구와 어떻게 울었는지에 따라 갈리는 전통 기록과 현대 심리학 관점을 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/car-accident-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/car-accident-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/car-accident-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>교통사고 나는 꿈 해몽 — 내가 사고 나는 꿈, 남이 사고 나는 꿈, 예지몽 여부까지</h2>
 <p>교통사고 나는 꿈을 정리했습니다. 사고 꿈이 실제 사고를 예고한다는 근거는 없습니다. 옛 해몽서도 탈것을 사고가 아니라 잘 가느냐 멈추느냐로 갈랐습니다. 오늘 운전이 불안할 때 실제로 확인할 것까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/butterfly-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/butterfly-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/butterfly-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>나비꿈 해몽 — 나비가 앉는 꿈, 나비를 잡는 꿈, 나비 태몽까지</h2>
 <p>나비꿈 해몽을 상황별로 정리했습니다. 옛 해몽 목록에는 나비 항목이 없는데, 정작 해몽서의 첫 줄은 나비로 시작합니다. 나비가 앉은 꿈, 따라간 꿈, 잡은 꿈, 태몽까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/blood-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/blood-dream/" data-cat="상징별" data-group="몸·건강">
 <img src="/dream-assets/blood-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>피 나는 꿈 해몽 — 코피, 남의 피, 옷에 묻은 피, 피 씻는 꿈까지 상황별로</h2>
 <p>피 나는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 누구의 피인지가 아니라 몸의 어디서 났는지로 길흉을 갈랐습니다. 코피, 손발의 피, 남이 흘린 피, 옷에 묻은 피, 피를 씻는 꿈을 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 12분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/bird-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/bird-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/bird-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>새꿈 해몽 — 새가 날아드는 꿈, 새를 잡는 꿈, 죽은 새 꿈까지</h2>
 <p>새꿈 해몽을 상황별로 정리했습니다. 옛 해몽서는 품으로 날아든 새를 모두 길하다고 적고, 날아가버린 새는 반대로 적었습니다. 날아든 새, 우는 새, 잡은 새, 태몽까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/wedding-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/wedding-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/wedding-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>결혼하는 꿈 해몽 — 내가 결혼하는 꿈, 결혼식이 어긋난 꿈까지</h2>
 <p>결혼하는 꿈 해몽을 상황별로 정리했습니다. 옛 기록은 결혼 장면을 뜻밖의 방향으로 읽었습니다. 내가 결혼하는 꿈, 결혼식이 어긋난 꿈, 모르는 사람과 결혼한 꿈, 남의 결혼식에 간 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/water-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/water-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/water-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>물꿈 해몽 — 맑은 물, 흙탕물, 강 건너는 꿈, 물에 빠지는 꿈까지</h2>
 <p>물꿈 해몽을 장소와 상태별로 정리했습니다. 옛 기록에서 물은 불어나면 좋고 마르면 나쁘게 봤고, 남아 있는 기록은 대부분 우물 이야기입니다. 강, 계곡, 우물, 수영장, 흙탕물까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/travel-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/travel-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/travel-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>여행 가는 꿈 해몽 — 짐 싸는 꿈, 길을 떠나는 꿈, 못 떠난 꿈까지</h2>
 <p>여행 가는 꿈 해몽을 상황별로 정리했습니다. 옛 기록에는 여행 항목이 없지만 길을 떠나는 감각은 오래된 소재였습니다. 짐 싸는 꿈, 혼자 떠난 꿈, 못 떠난 꿈, 돌아오지 못한 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/tiger-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/tiger-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/tiger-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>호랑이꿈 해몽 — 호랑이에게 쫓기는 꿈, 물리는 꿈, 태몽까지 상황별로</h2>
 <p>호랑이꿈은 무서웠는지 웅장했는지가 갈림길입니다. 옛 기록에 남은 호랑이 항목은 뜻밖에도 '울음'이었습니다. 쫓기는 꿈, 물리는 꿈, 태몽을 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/teeth-falling-out-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/teeth-falling-out-dream/" data-cat="상징별" data-group="몸·건강">
 <img src="/dream-assets/teeth-falling-out-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">몸·건강</span>
 <h2>이빨 빠지는 꿈 해몽 — 앞니, 어금니, 우수수 빠지는 꿈까지 상황별로</h2>
 <p>이빨 빠지는 꿈 해몽을 상황별로 정리했습니다. 옛 기록에 남은 한 줄과 그 한계, 그리고 이 꿈이 몸의 문제일 수 있다는 연구까지. 앞니·어금니·우수수 빠지는 꿈, 피가 난 꿈, 흔들리기만 한 꿈을 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sleep-paralysis/" data-cat="상황별">
+<a class="blog-card" href="/blog/sleep-paralysis/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/sleep-paralysis/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>가위눌림 원인과 대처법 — 몸이 안 움직이고 누가 있는 것 같을 때</h2>
 <p>가위눌림의 원인을 수면 과학으로 설명합니다. 몸이 안 움직이는 이유, 누가 있는 것처럼 느끼는 이유, 눌렸을 때 대처법과 예방법, 그리고 병원에 가봐야 하는 경우까지 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sheep-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/sheep-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/sheep-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>양꿈 해몽 — 양 떼, 흰 양, 길 잃은 양 꿈까지 상황별로</h2>
 <p>양꿈은 해몽 기록이 거의 없습니다. 한국에 양이 거의 없었기 때문입니다. 검색하면 나오는 이성계 양꿈 이야기의 진짜 문헌까지, 전통 기록과 현대 심리학 관점으로 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/sea-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/sea-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/sea-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>바다꿈 해몽 — 잔잔한 바다, 파도치는 바다, 물에 빠지는 꿈까지 상황별로</h2>
 <p>바다꿈 해몽을 상황별로 정리했습니다. 옛 기록에서 물은 불어나면 좋고 마르면 나쁘게 봤습니다. 잔잔한 바다, 성난 파도, 빠지는 꿈, 헤엄치는 꿈, 물빛까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/rat-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/rat-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/rat-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>쥐꿈 해몽 — 흰쥐, 쥐에게 물리는 꿈, 쥐 떼가 나온 꿈까지 상황별로</h2>
 <p>쥐꿈은 크기가 아니라 '어디서 뭘 하고 있었는가'로 갈립니다. 곳간의 쥐, 갉아먹는 쥐, 물리는 꿈, 흰쥐와 쥐 떼를 전통 해몽과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 14분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/rabbit-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/rabbit-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/rabbit-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>토끼꿈 해몽 — 도망가는 토끼, 흰 토끼, 토끼를 잡는 꿈까지 상황별로</h2>
 <p>토끼꿈은 토끼가 어느 방향으로 움직였는지가 갈림길입니다. 도망간 토끼, 품에 안긴 토끼, 흰 토끼, 여러 마리를 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/new-house-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/new-house-dream/" data-cat="상징별" data-group="집·이사">
 <img src="/dream-assets/new-house-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>새 집 꿈 해몽 — 집 사는 꿈, 집 짓는 꿈, 넓은 집 꿈까지 상황별로</h2>
 <p>새 집 꿈 해몽을 상황별로 정리했습니다. 옛 해몽에서 집을 짓고 고치는 쪽은 좋게 읽혔습니다. 새 집에 들어간 꿈, 집 사는 꿈, 집 짓는 꿈, 넓은 집 꿈, 집 보러 다닌 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/monkey-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/monkey-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/monkey-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>원숭이꿈 해몽 — 흉내 내는 원숭이, 물건을 가져간 원숭이 꿈까지 상황별로</h2>
 <p>원숭이꿈은 재주로 봤는지 장난으로 봤는지가 갈립니다. 정월 첫 잔나비날에는 칼을 잡지 않았다는 기록까지, 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/missing-train-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/missing-train-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/missing-train-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>기차 놓치는 꿈 해몽 — 버스를 놓친 꿈, 내릴 역을 지나친 꿈까지</h2>
 <p>기차나 버스를 놓치는 꿈 해몽을 상황별로 정리했습니다. 자동차 꿈과 달리 이 꿈은 조작이 아니라 탑승을 묻습니다. 문이 닫힌 꿈, 표가 없던 꿈, 내릴 역을 지나친 꿈, 잘못 탄 꿈까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/lucid-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/lucid-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/lucid-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>자각몽 꾸는 법 — 실제로 효과가 확인된 방법과 주의할 점</h2>
 <p>자각몽 꾸는 법을 연구로 확인된 방법 중심으로 정리했습니다. 자각몽이 실제로 존재한다는 증명, 얼마나 흔한지, 꿈 일기·현실 검증·WBTB·MILD 기법과 성공률, 알아차리자마자 깨는 문제와 주의할 점까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/house-collapse-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/house-collapse-dream/" data-cat="상징별" data-group="집·이사">
 <img src="/dream-assets/house-collapse-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">집·이사</span>
 <h2>집 무너지는 꿈 해몽 — 폐가, 금 간 벽, 천장이 내려앉는 꿈까지</h2>
 <p>집 무너지는 꿈 해몽을 상황별로 정리했습니다. 옛 기록이 문제 삼은 건 무너짐 자체가 아니라 지지대였습니다. 통째로 무너진 꿈, 금 간 벽, 천장이 내려앉는 꿈, 폐가 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/horse-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/horse-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/horse-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>말꿈 해몽 — 말을 타는 꿈, 떨어지는 꿈, 백마 꿈까지 상황별로</h2>
 <p>말꿈은 올라탔는지 지켜봤는지가 갈림길입니다. 옛 해몽 목록에 말은 없지만, 말은 다른 자리에 있었습니다. 타는 꿈, 떨어지는 꿈, 백마를 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/grave-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/grave-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/grave-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>무덤 꿈 해몽 — 산소, 성묘하는 꿈, 무덤이 파헤쳐진 꿈까지</h2>
 <p>무덤 꿈 해몽을 상황별로 정리했습니다. 옛사람들은 무덤을 죽음의 자리가 아니라 집으로 봤습니다. 산소를 본 꿈, 성묘하는 꿈, 무덤이 무너진 꿈, 내 무덤을 본 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/ghost-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/ghost-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/ghost-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>귀신 꿈 해몽 — 무서운 꿈과 흉몽은 다릅니다</h2>
 <p>귀신 꿈 해몽을 상황별로 정리했습니다. 몸이 안 움직였다면 가위눌림일 수 있고, 옛 해몽에서 죽음 관련 항목은 대부분 좋게 읽혔습니다. 얼굴 없는 존재, 아는 사람, 반복되는 꿈까지 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/funeral-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/funeral-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/funeral-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>장례식 꿈 해몽 — 남의 장례식, 내 장례식, 상복 입은 꿈까지</h2>
 <p>장례식 꿈 해몽을 상황별로 정리했습니다. 옛 기록은 문상과 상여를 좋은 쪽으로 읽었습니다. 남의 장례식, 내 장례식, 상복, 관, 아는 사람의 장례까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fish-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/fish-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/fish-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>물고기꿈 해몽 — 물고기 잡는 꿈, 놓친 꿈, 태몽까지 상황별로</h2>
 <p>물고기꿈 해몽을 상황별로 정리했습니다. 옛 분류에서 물고기는 용의 자리 끝에 놓인, 아직 되지 않은 것이었습니다. 잡은 꿈, 놓친 꿈, 죽은 물고기, 태몽까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fire-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/fire-dream/" data-cat="상징별" data-group="물·불·자연">
 <img src="/dream-assets/fire-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">물·불·자연</span>
 <h2>불꿈 해몽 — 집에 불나는 꿈, 불 끄는 꿈, 대피하는 꿈까지 상황별로</h2>
 <p>불꿈 해몽을 상황별로 정리했습니다. 옛 기록은 집에 불이 나는 꿈을 좋게 봤지만 부엌은 다르게 읽었습니다. 아파트 화재, 전기 화재, 불 끄는 꿈, 대피하는 꿈, 연기만 난 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/fight-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/fight-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/fight-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>싸우는 꿈 해몽 — 이기는 꿈, 지는 꿈, 힘이 안 들어가는 꿈까지</h2>
 <p>싸우는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽은 충돌 장면을 나쁘게 보지 않았고, 오히려 말로 하는 다툼을 경계했습니다. 이긴 꿈, 진 꿈, 힘이 안 들어간 꿈, 말싸움, 말리는 꿈까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/falling-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/falling-dream/" data-cat="상황별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/falling-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>떨어지는 꿈 해몽 — 높은 건물, 절벽, 나무, 산에서 떨어지는 꿈까지</h2>
 <p>떨어지는 꿈 해몽을 건물·절벽·나무·산·계단 등 장소별로 정리했습니다. 잠들 때 몸이 움찔하며 떨어지는 느낌의 정체, 떨어지다 깬 꿈과 끝까지 떨어진 꿈의 차이까지 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/exam-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/exam-dream/" data-cat="상황별" data-group="일상·물건·음식">
 <img src="/dream-assets/exam-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">일상·물건·음식</span>
 <h2>시험 보는 꿈 해몽 — 백지, 지각, 시험장 못 찾는 꿈, 면접 꿈까지</h2>
 <p>시험 보는 꿈 해몽을 백지·지각·시험장·불합격·면접 상황별로 정리했습니다. 졸업한 지 오래됐는데 시험 꿈을 계속 꾸는 이유, 그리고 시험 꿈을 꾼 쪽이 오히려 성적이 좋았다는 연구까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/ex-lover-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/ex-lover-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/ex-lover-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>옛 애인 꿈 해몽 — 다시 만나는 꿈, 대화하는 꿈, 지나치는 꿈까지</h2>
 <p>옛 애인 꿈 해몽을 상황별로 정리했습니다. 400년 전 정철의 가사에도 같은 꿈이 나옵니다. 다시 만난 꿈, 대화한 꿈, 붙잡으려 한 꿈, 그리고 '그 사람도 내 생각을 했을까'라는 질문까지 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/driving-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/driving-dream/" data-cat="상황별" data-group="길·여행·탈것">
 <img src="/dream-assets/driving-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">길·여행·탈것</span>
 <h2>운전하는 꿈 해몽 — 브레이크가 안 듣는 꿈, 사고 나는 꿈까지 상황별로</h2>
 <p>운전하는 꿈 해몽을 상황별로 정리했습니다. 브레이크가 안 듣는 꿈, 뒷좌석에서 앞으로 넘어간 꿈, 면허 없이 운전한 꿈, 남이 운전한 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 7분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/dragon-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/dragon-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/dragon-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>용꿈 해몽 — 승천하는 용, 용을 타는 꿈, 이무기 꿈까지 상황별로</h2>
 <p>용꿈은 옛 기록에서 가장 높은 자리에 놓인 꿈입니다. 다만 조건이 있었습니다. 승천, 이무기, 용을 타는 꿈, 태몽을 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/dog-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/dog-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/dog-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>개꿈 해몽 — 개에게 물리는 꿈, 짖는 개, 검은 개 꿈까지 상황별로</h2>
 <p>'개꿈'은 실제로 사전에 오른 말입니다. 헛된 꿈을 가리키는 그 말의 유래부터 물리는 꿈, 짖는 개, 반려견이 나온 꿈까지 전통 기록과 현대 심리학 관점으로 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/deceased-parent-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/deceased-parent-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/deceased-parent-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>돌아가신 부모님 꿈 — 흔한 꿈이고, 대부분 나쁜 뜻이 아닙니다</h2>
 <p>돌아가신 부모님이 꿈에 나오는 것은 매우 흔한 일입니다. 아프셨던 분이 건강한 모습으로 나오는 이유, 말씀을 하셨을 때와 아무 말 없으셨을 때, 표정이 안 좋으셨을 때까지 전통 기록과 사별 연구로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/death-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/death-dream/" data-cat="상황별" data-group="가족·조상">
 <img src="/dream-assets/death-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>죽는 꿈 해몽 — 내가 죽는 꿈, 가족이 죽는 꿈, 다시 살아난 꿈까지</h2>
 <p>죽는 꿈 해몽을 상황별로 정리했습니다. 옛 해몽에서 죽음과 장례 관련 항목은 거의 예외 없이 좋은 쪽으로 읽혔습니다. 내가 죽는 꿈, 가족이 죽는 꿈, 다시 살아난 꿈까지 전통 기록과 현대 심리학 관점으로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/crush-dream/" data-cat="상황별">
+<a class="blog-card" href="/blog/crush-dream/" data-cat="상황별" data-group="사람·관계">
 <img src="/dream-assets/crush-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상황별</span>
+<span class="blog-card-tag">사람·관계</span>
 <h2>좋아하는 사람 꿈 해몽 — 고백하는 꿈, 사귀는 꿈, 거절당한 꿈까지</h2>
 <p>좋아하는 사람 꿈 해몽을 상황별로 정리했습니다. '꿈은 반대'라는 말의 실제 출처, 그 사람이 나를 생각해서 나온 게 아닌 이유, 고백·사귀는 꿈·거절당한 꿈까지 전통 기록과 현대 연구로 나눠 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/cow-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/cow-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/cow-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>소꿈 해몽 — 황소, 소가 집에 들어오는 꿈, 소에게 쫓기는 꿈까지 상황별로</h2>
 <p>소꿈은 크기보다 '내가 끌었는가, 끌려갔는가'로 갈립니다. 집에 들어온 소, 받히는 꿈, 송아지, 죽은 소를 전통 기록과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 11분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/chicken-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/chicken-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/chicken-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>닭꿈 해몽 — 닭 울음소리, 알을 낳는 꿈, 닭을 잡는 꿈까지 상황별로</h2>
 <p>닭꿈은 언제 울었는지가 갈림길입니다. 옛 해몽에서 새 항목은 모두 '울면'이 조건이었습니다. 울음, 알, 병아리, 닭을 잡는 꿈을 전통 기록과 현대 심리학 관점으로 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 9분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/cat-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/cat-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/cat-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>고양이꿈 해몽 — 다가온 고양이, 할퀴는 꿈, 검은 고양이까지 상황별로</h2>
 <p>고양이꿈 해몽을 상황별로 정리했습니다. 고양이는 십이지에 없지만 옛 분류에서는 쥐보다 앞자리에 있었습니다. 다가온 고양이, 할퀴는 꿈, 검은 고양이, 기르는 고양이가 나온 꿈까지 전통 기록과 현대 심리학 관점으로 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 10분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/baby-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/baby-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/baby-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>아기 꿈 해몽 — 아기 안는 꿈, 우는 아기, 강아지·새끼 동물 꿈까지</h2>
 <p>아기 꿈 해몽을 상황별로 정리했습니다. 옛 기록에는 아기가 나오는 항목이 없고 아기를 얻는다는 결과만 남아 있습니다. 아기를 안은 꿈, 우는 아기, 잃어버린 꿈, 그리고 강아지·새끼 고양이 같은 동물 새끼 꿈까지 함께 다룹니다.</p>
 <span class="blog-card-meta">읽는 시간 8분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/snake-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/snake-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/snake-dream/app-01-dreamy.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>뱀꿈 해몽 — 흰뱀, 검은뱀, 뱀에게 물리는 꿈까지 상황별로</h2>
 <p>뱀꿈은 색보다 '무엇을 했는가'가 먼저입니다. 흰뱀·검은뱀·물리는 꿈·죽이는 꿈을 전통 해몽과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 6분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/pregnancy-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/pregnancy-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/pregnancy-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>태몽 해몽 — 태몽은 대부분 나중에 붙는 이야기다</h2>
 <p>태몽은 임신을 예고하는 꿈이 아니라, 대체로 임신을 알고 난 뒤 되짚어 붙이는 이야기입니다. 전통 태몽 상징의 문화적 의미와 임신기 꿈이 생생해지는 실제 이유를 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 5분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/pig-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/pig-dream/" data-cat="상징별" data-group="동물">
 <img src="/dream-assets/pig-dream/app-01-dreamy.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">동물</span>
 <h2>돼지꿈 해몽 — 원문 근거가 확인된 몇 안 되는 꿈</h2>
 <p>돼지꿈은 한국 해몽에서 유독 유명합니다. 백과사전 원문에서 실제로 확인되는 서술과, 확인되지 않는 부분을 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 3분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/money-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/money-dream/" data-cat="상징별" data-group="돈·재물">
 <img src="/dream-assets/money-dream/app-01-dreamy.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>돈 줍는 꿈 해몽 — 옛 해몽서가 마냥 길몽이라 하지 않는 이유</h2>
 <p>돈 줍는 꿈은 전통 해몽서에서도 해석이 갈립니다. 줍는 꿈, 잃는 꿈, 받는 꿈, 세는 꿈을 전통 관점과 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 5분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/flying-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/flying-dream/" data-cat="상징별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/flying-dream/app-01-dreamy.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>날아가는 꿈 해몽 — 높이 날았나요, 아니면 겨우 떠 있었나요</h2>
 <p>날아가는 꿈은 높이보다 '내가 조종했는가'가 핵심입니다. 자유롭게 난 꿈, 낮게 뜬 꿈, 날다 떨어진 꿈을 전통 해몽과 현대 심리학으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 4분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/feces-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/feces-dream/" data-cat="상징별" data-group="돈·재물">
 <img src="/dream-assets/feces-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">돈·재물</span>
 <h2>똥꿈 해몽 — 기록에 남은 표현은 '재물'이 아니라 '큰 횡재'이다</h2>
 <p>똥꿈이 돈이라는 말은 어디서 왔을까요. 뒤집어쓰는 꿈, 밟는 꿈, 화장실 꿈을 전통 기록에 남은 표현 그대로, 그리고 현대 심리학 관점으로 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 5분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/falling-dream/" data-cat="상징별">
-<img src="/dream-assets/falling-dream/blog-hero-editorial.webp" alt="" loading="lazy">
-<div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
-<h2>떨어지는 꿈 해몽 — 몸이 먼저 반응하는 유일한 꿈</h2>
-<p>떨어지는 꿈은 왜 그렇게 흔할까요. 잠들 때 몸이 움찔하는 현상부터 위협 시뮬레이션 이론까지, 전통 해몽과 현대 수면과학 관점으로 나눠 정리했습니다.</p>
-<span class="blog-card-meta">읽는 시간 5분</span>
-</div>
-</a>
-<a class="blog-card" href="/blog/deceased-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/deceased-dream/" data-cat="상징별" data-group="가족·조상">
 <img src="/dream-assets/deceased-dream/app-01-dreamy.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">가족·조상</span>
 <h2>죽은 사람이 나온 꿈 해몽 — 무서운 꿈이 아닙니다</h2>
 <p>돌아가신 분이 꿈에 나오는 건 흉몽이 아닙니다. 말을 걸었는지, 무엇을 줬는지에 따라 달라지는 전통 기록과 애도 심리학 관점을 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 3분</span>
 </div>
 </a>
-<a class="blog-card" href="/blog/chase-dream/" data-cat="상징별">
+<a class="blog-card" href="/blog/chase-dream/" data-cat="상징별" data-group="무서운·반복되는 꿈">
 <img src="/dream-assets/chase-dream/blog-hero-editorial.webp" alt="" loading="lazy">
 <div class="blog-card-body">
-<span class="blog-card-tag">상징별</span>
+<span class="blog-card-tag">무서운·반복되는 꿈</span>
 <h2>쫓기는 꿈 해몽 — 뒤를 돌아봤는지가 중요합니다</h2>
 <p>쫓기는 꿈은 무엇에게 쫓겼는지보다 내가 어떻게 반응했는지가 해석을 가릅니다. 도망친 꿈·잡힌 꿈·돌아선 꿈을 나눠 정리했습니다.</p>
 <span class="blog-card-meta">읽는 시간 3분</span>
@@ -1406,6 +1430,110 @@ img{max-width:100%;display:block}
 </a></div>
 <footer class="blog-footer">꿈부적 · 해석은 참고용이며 확정 예언이 아닙니다<br>조선왕조실록·삼국유사 원문을 근거로 씁니다</footer>
 </div>
-<script>(function(){var chips=document.querySelectorAll(".blog-chips button");var cards=document.querySelectorAll(".blog-card");chips.forEach(function(c){c.addEventListener("click",function(){chips.forEach(function(x){x.classList.remove("active")});c.classList.add("active");var cat=c.dataset.cat;cards.forEach(function(card){card.style.display=cat==="전체"||card.dataset.cat===cat?"":"none"})})})})();</script>
+<script>(function(){
+var searchPosts=function searchPosts(posts, query) {
+  function norm(s) {
+    return String(s || "")
+      .toLowerCase()
+      .replace(/[\s·,.\-—~!?'"“”‘’()\/]+/g, "");
+  }
+  function strip(s) {
+    return s.replace(/(꿈해몽|해몽|꿈)$/, "");
+  }
+  var raw = String(query || "").trim();
+  if (!raw) return [];
+  var tokens = raw
+    .split(/\s+/)
+    .map(function (t) {
+      return strip(norm(t));
+    })
+    .filter(function (t) {
+      return t.length > 0;
+    });
+  if (!tokens.length) return [];
+  var out = [];
+  posts.forEach(function (p) {
+    var title = norm(p.title);
+    var head = norm(p.head || String(p.title || "").split(" — ")[0]);
+    var kws = (p.keywords || []).map(norm);
+    var total = 0;
+    var ok = tokens.every(function (t) {
+      var s = 0;
+      if (kws.indexOf(t) >= 0) s = 100;
+      else if (t.length >= 2 && head.indexOf(t) === 0) s = 95;
+      else if (
+        t.length >= 2 &&
+        kws.some(function (k) {
+          return k.length >= 2 && k.indexOf(t) >= 0;
+        })
+      )
+        s = 80;
+      else if (t.length >= 2 && head.indexOf(t) >= 0) s = 70;
+      else if (t.length >= 2 && title.indexOf(t) >= 0) s = 40;
+      total += s;
+      return s > 0;
+    });
+    if (ok) out.push({ post: p, score: total });
+  });
+  out.sort(function (a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return String(b.post.date || "").localeCompare(String(a.post.date || ""));
+  });
+  return out.map(function (x) {
+    return x.post;
+  });
+};
+function $(id){return document.getElementById(id)}
+var form=$("blogSearch"),input=$("blogQ"),box=$("blogResults");
+if(!form||!input||!box)return;
+var hero=document.querySelector(".blog-hero"),grid=document.querySelector(".blog-grid");
+var cards=[].slice.call(document.querySelectorAll(".blog-card"));
+var btns=[].slice.call(document.querySelectorAll(".blog-groups button"));
+var group="전체",data=null,pending=null,timer=null;
+function fromCards(){return cards.map(function(c){var t=(c.querySelector("h2")||{}).textContent||"";return{slug:"",url:c.getAttribute("href"),title:t,head:t.split(" — ")[0],group:c.getAttribute("data-group")||"",keywords:[],date:""}})}
+function load(cb){
+ if(data)return cb(data);
+ if(!pending){pending=fetch("/blog/search-index.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){data=j.posts}).catch(function(){data=fromCards()})}
+ pending.then(function(){cb(data)});
+}
+function setGroup(g){group=g;btns.forEach(function(b){b.classList.toggle("active",b.getAttribute("data-group")===g)})}
+function showGrid(){
+ box.hidden=true;box.innerHTML="";
+ if(grid)grid.style.display="";
+ if(hero)hero.style.display=group==="전체"?"":"none";
+ var n=0;cards.forEach(function(c){var ok=group==="전체"||c.getAttribute("data-group")===group;c.style.display=ok?"":"none";if(ok)n++});
+ var note=$("blogGridNote");
+ if(note)note.textContent=group==="전체"?"":"‘"+group+"’ 글 "+n+"개";
+}
+function line(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=text;return e}
+function showResults(term,hits){
+ if(hero)hero.style.display="none";
+ if(grid)grid.style.display="none";
+ var note=$("blogGridNote");if(note)note.textContent="";
+ box.hidden=false;box.innerHTML="";
+ if(!hits.length){box.appendChild(line("p","blog-empty","‘"+term+"’ 글은 아직 없어요. 다른 낱말로 다시 찾아 보세요. (예: 돼지, 이빨, 돌아가신 부모님)"));return}
+ box.appendChild(line("p","blog-results-count","‘"+term+"’ 검색 결과 "+hits.length+"개"));
+ hits.slice(0,30).forEach(function(p){
+  var a=document.createElement("a");a.className="blog-hit";a.href=p.url;
+  var parts=String(p.title).split(" — ");
+  a.appendChild(line("b","",parts[0]));
+  if(parts[1])a.appendChild(line("span","",parts.slice(1).join(" — ")));
+  if(p.group)a.appendChild(line("i","",p.group));
+  box.appendChild(a);
+ });
+}
+function run(){
+ var term=input.value.trim();
+ if(!term){showGrid();return}
+ setGroup("전체");
+ load(function(posts){if(input.value.trim()!==term)return;showResults(term,searchPosts(posts,term))});
+}
+input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,120)});
+form.addEventListener("submit",function(e){e.preventDefault();clearTimeout(timer);run();if(!box.hidden)box.scrollIntoView({block:"start"})});
+btns.forEach(function(b){b.addEventListener("click",function(){input.value="";setGroup(b.getAttribute("data-group"));showGrid();var t=$("blogGridNote")||grid;if(t&&group!=="전체")t.scrollIntoView({block:"start"})})});
+var m=/[?&]q=([^&]*)/.exec(location.search);
+if(m){try{input.value=decodeURIComponent(m[1].replace(/\+/g," "))}catch(e){}run()}
+else if(location.hash==="#search"){input.focus()}
+})();</script>
 </body>
 </html>

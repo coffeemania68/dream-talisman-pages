@@ -98,6 +98,14 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 .blog-saju a:focus-visible{border-color:var(--gold);background:var(--card);color:#7a5214 !important}
 .blog-saju~.blog-cta-wrap .blog-cta:focus-visible{border-color:var(--ink);background:var(--ink);color:#fdf8ec !important}
 @media(hover:hover){.blog-saju a:hover{border-color:var(--gold);background:var(--card);color:#7a5214 !important}.blog-saju~.blog-cta-wrap .blog-cta:hover{border-color:var(--ink);background:var(--ink);color:#fdf8ec !important}}
+
+.blog-find-top{margin:14px 0 0}
+.blog-find-top a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:999px;color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.blog-find{margin:44px 0 0;padding:22px 20px;border:2px solid var(--line);border-radius:20px;background:var(--card)}
+.blog-find label{display:block;margin-bottom:12px;font-family:"Hahmlet",serif;font-size:21px;font-weight:700;word-break:keep-all}
+.blog-search-row{display:flex;gap:10px}
+.blog-search-row input{flex:1;min-width:0;height:56px;padding:0 16px;border:2px solid var(--ink-soft);border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:20px}
+.blog-search-row button{flex:none;height:56px;padding:0 22px;border:0;border-radius:14px;background:var(--ink);color:#fdf8ec;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -107,6 +115,7 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 <div class="blog-actions"><div class="language-switcher" role="group" aria-label="언어 전환"><span class="sr-only" aria-current="page">현재 언어: 한국어</span><a class="language-switch" href="/en/blog/exam-dream/" lang="en" aria-label="English 페이지로 전환"><span>English</span><span class="language-switch-arrow" aria-hidden="true">↗</span></a></div><nav><a href="/blog/">블로그</a><a href="/dreams">꿈 목록</a><a href="/">앱 열기</a></nav></div>
 </header>
 
+<p class="blog-find-top"><a href="/blog/#search">다른 꿈 찾기 ›</a></p>
 <div class="blog-head">
 <p class="blog-head-tag">상황별</p>
 <h1>졸업한 지 10년인데 왜 시험 보는 꿈을 꿀까</h1>
@@ -230,6 +239,15 @@ article code{background:rgba(74,53,39,.08);border-radius:6px;padding:2px 6px;fon
 </article>
 <aside class="blog-toc-side" aria-label="목차"><p>목차</p><a href="#시험-꿈을-꾼-쪽이-성적이-더-좋았다" data-toc="시험-꿈을-꾼-쪽이-성적이-더-좋았다">시험 꿈을 꾼 쪽이 성적이 더 좋았다</a><a href="#과거-보러-가던-유생-셋의-꿈" data-toc="과거-보러-가던-유생-셋의-꿈">과거 보러 가던 유생 셋의 꿈</a><a href="#시험에서-백지를-낸-꿈" data-toc="시험에서-백지를-낸-꿈">시험에서 백지를 낸 꿈</a><a href="#시험에-지각하는-꿈" data-toc="시험에-지각하는-꿈">시험에 지각하는 꿈</a><a href="#시험장을-못-찾는-꿈" data-toc="시험장을-못-찾는-꿈">시험장을 못 찾는 꿈</a><a href="#시험에-떨어지는-꿈-결과를-모르는-꿈" data-toc="시험에-떨어지는-꿈-결과를-모르는-꿈">시험에 떨어지는 꿈, 결과를 모르는 꿈</a><a href="#면접-보는-꿈" data-toc="면접-보는-꿈">면접 보는 꿈</a><a href="#시험-꿈이-반복해서-나올-때" data-toc="시험-꿈이-반복해서-나올-때">시험 꿈이 반복해서 나올 때</a><a href="#잘못-알려진-것들" data-toc="잘못-알려진-것들">잘못 알려진 것들</a><a href="#자주-묻는-것들" data-toc="자주-묻는-것들">자주 묻는 것들</a></aside>
 </div>
+<section class="blog-find" aria-label="다른 꿈 찾기">
+<form action="/blog/" method="get" role="search">
+<label for="blogFindQ">다른 꿈도 찾아보세요</label>
+<div class="blog-search-row">
+<input id="blogFindQ" name="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="예: 돼지, 이빨, 돌아가신 어머니">
+<button type="submit">찾기</button>
+</div>
+</form>
+</section>
 <footer class="blog-footer">꿈부적 · 해석은 참고용이며 확정 예언이 아닙니다<br>조선왕조실록·삼국유사 원문을 근거로 씁니다</footer>
 </div>
 <script>(function(){var links=document.querySelectorAll("[data-toc]");var map={};links.forEach(function(a){map[a.dataset.toc]=a});var obs=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.remove("on")});var a=map[e.target.id];if(a)a.classList.add("on")}})},{rootMargin:"0px 0px -70% 0px"});document.querySelectorAll("article h2[id]").forEach(function(h){obs.observe(h)})})();</script><script>setTimeout(function(){document.querySelectorAll(".blog-ad-slot ins").forEach(function(n){if(n.getAttribute("data-ad-status")!=="filled"&&n.clientHeight<40){var w=n.closest(".blog-ad-slot");if(w)w.style.display="none"}})},8000);</script>
